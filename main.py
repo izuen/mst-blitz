@@ -18,17 +18,17 @@ def main():
     with open("/input/" + name, "rb") as f:
         data = f.read()
 
-    nums = list(map(int, data.split()))
-    n = nums[0]
+    # Parse lazily: the token stream is consumed once, with no intermediate
+    # list of all integers (up to ~300k of them at the limits).
+    it = map(int, data.split())
+    n = next(it)
+    next(it)  # m: edge count, not needed beyond the token stream itself
 
     # Pack each non-loop edge into one int: (weight << 32) | (u << 16) | v.
     # Vertices are < 50000 < 2**16, weights < 2**62, so sorting the packed
     # ints orders edges by weight (ties broken by endpoints, irrelevant).
     edges = []
     append = edges.append
-    it = iter(nums)
-    next(it)  # n
-    next(it)  # m
     for u, v, w in zip(it, it, it):
         if u != v:
             append((w << 32) | (u << 16) | v)
